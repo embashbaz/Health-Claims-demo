@@ -7,10 +7,9 @@ export enum ProviderType {
   LABORATORY = 'LABORATORY'
 }
 
-// --- PROVIDER PROFILE ---
-// Stores specific details for Accounts that are Hospitals/Clinics
+
 export interface IProviderProfile extends Document {
-  account_id: string; // Links to the Provider's Account UUID
+  account_id: string; 
   name: string;
   license_number: string;
   provider_type: ProviderType;
@@ -37,10 +36,9 @@ const providerProfileSchema = new Schema<IProviderProfile>(
 export const ProviderProfile = mongoose.model<IProviderProfile>('ProviderProfile', providerProfileSchema);
 
 
-// --- INSURER PROFILE ---
-// Stores specific details for Accounts that are Insurance Companies
+
 export interface IInsurerProfile extends Document {
-  account_id: string; // Links to the Insurer's Account UUID
+  account_id: string; 
   name: string;
   regulatory_code: string;
   createdAt: Date;

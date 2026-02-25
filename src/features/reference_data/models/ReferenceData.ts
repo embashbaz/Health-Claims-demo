@@ -27,7 +27,7 @@ export interface IProcedure extends Document {
   code: string; // e.g., "D0120" (Dental Exam)
   description: string;
   benefit_group: BenefitGroup;
-  average_cost: number; // Used later for your 2x fraud check requirement!
+  average_cost: number; 
 }
 
 const procedureSchema = new Schema<IProcedure>({

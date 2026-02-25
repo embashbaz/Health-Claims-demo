@@ -1,64 +1,39 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { BenefitGroup } from '../../reference_data/models/ReferenceData';
 
-export enum ClaimStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  PARTIAL = 'PARTIAL',
-  REJECTED = 'REJECTED'
+
+// --- MEMBER POLICY (Eligibility) ---
+export interface IMemberPolicy extends Document {
+  member_account_id: string; 
+  insurer_account_id: string; 
+  plan_name: string; 
+  is_active: boolean; 
 }
 
-// --- CLAIM LINE ITEM (The individual procedures) ---
-export interface IClaimLineItem extends Document {
-  claim_id: mongoose.Types.ObjectId;
-  procedure_code: string;
-  claimed_amount: number;
-  approved_amount: number;
-  status: ClaimStatus;
-  rejection_reason?: string;
-  fraud_flag: boolean;
-}
-
-const claimLineItemSchema = new Schema<IClaimLineItem>({
-  claim_id: { type: Schema.Types.ObjectId, ref: 'Claim', required: true, index: true },
-  procedure_code: { type: String, required: true },
-  claimed_amount: { type: Number, required: true },
-  approved_amount: { type: Number, default: 0 },
-  status: { type: String, enum: Object.values(ClaimStatus), default: ClaimStatus.PENDING },
-  rejection_reason: { type: String },
-  fraud_flag: { type: Boolean, default: false }
+const memberPolicySchema = new Schema<IMemberPolicy>({
+  member_account_id: { type: String, required: true, index: true },
+  insurer_account_id: { type: String, required: true },
+  plan_name: { type: String, required: true },
+  is_active: { type: Boolean, default: true }
 });
 
-export const ClaimLineItem = mongoose.model<IClaimLineItem>('ClaimLineItem', claimLineItemSchema);
+export const MemberPolicy = mongoose.model<IMemberPolicy>('MemberPolicy', memberPolicySchema);
 
 
-// --- CLAIM HEADER (The overall visit) ---
-export interface IClaim extends Document {
-  claim_reference: string; // Friendly ID like "CLM-2023-001"
-  provider_account_id: string; // The Hospital Account UUID
-  member_account_id: string; // The Patient Account UUID
-  actor_account_id: string; // The Billing Clerk's Account UUID (who submitted it)
-  diagnosis_code: string;
-  total_claimed_amount: number;
-  total_approved_amount: number;
-  status: ClaimStatus;
-  fraud_flag: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+export interface IPlanLimit extends Document {
+  insurer_account_id: string; 
+  plan_name: string; 
+  benefit_group: BenefitGroup; 
+  max_limit: number; 
 }
 
-const claimSchema = new Schema<IClaim>(
-  {
-    claim_reference: { type: String, required: true, unique: true },
-    provider_account_id: { type: String, required: true, index: true },
-    member_account_id: { type: String, required: true, index: true },
-    actor_account_id: { type: String, required: true },
-    diagnosis_code: { type: String, required: true },
-    total_claimed_amount: { type: Number, required: true },
-    total_approved_amount: { type: Number, default: 0 },
-    status: { type: String, enum: Object.values(ClaimStatus), default: ClaimStatus.PENDING },
-    fraud_flag: { type: Boolean, default: false }
-  },
-  { timestamps: true }
-);
+const planLimitSchema = new Schema<IPlanLimit>({
+  insurer_account_id: { type: String, required: true },
+  plan_name: { type: String, required: true, index: true },
+  benefit_group: { type: String, enum: Object.values(BenefitGroup), required: true },
+  max_limit: { type: Number, required: true }
+});
 
-export const Claim = mongoose.model<IClaim>('Claim', claimSchema);
+planLimitSchema.index({ plan_name: 1, benefit_group: 1 }, { unique: true });
+
+export const PlanLimit = mongoose.model<IPlanLimit>('PlanLimit', planLimitSchema);

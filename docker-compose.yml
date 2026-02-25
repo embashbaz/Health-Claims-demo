@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: ginja_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  mongo-express:
+    image: mongo-express
+    container_name: ginja_mongo_express
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      # This points to the container name 'mongodb' created above
+      ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/
+      # Basic auth for the web dashboard
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: password
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
